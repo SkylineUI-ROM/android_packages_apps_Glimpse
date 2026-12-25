@@ -42,6 +42,16 @@ fun buildEditIntent(media: Media) = Intent().apply {
     flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
 }
 
+/**
+ * Xiaomi's media editor, with the Leica filters and watermarks. It only accepts images as content
+ * URIs.
+ */
+private const val LEICA_EDITOR_PACKAGE = "com.miui.mediaeditor"
+
+fun buildLeicaEditIntent(media: Media) = buildEditIntent(media).apply {
+    setPackage(LEICA_EDITOR_PACKAGE)
+}
+
 fun buildUseAsIntent(media: Media) = Intent().apply {
     action = Intent.ACTION_ATTACH_DATA
     setDataAndType(media.uri, media.mimeType)

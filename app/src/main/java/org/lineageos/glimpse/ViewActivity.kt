@@ -7,6 +7,7 @@ package org.lineageos.glimpse
 
 import android.app.KeyguardManager
 import android.app.KeyguardManager.KeyguardDismissCallback
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.res.Configuration
 import android.net.Uri
@@ -38,6 +39,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import org.lineageos.glimpse.datasources.MediaError
 import org.lineageos.glimpse.ext.buildEditIntent
+import org.lineageos.glimpse.ext.buildLeicaEditIntent
 import org.lineageos.glimpse.ext.buildShareIntent
 import org.lineageos.glimpse.ext.buildUseAsIntent
 import org.lineageos.glimpse.ext.createDeleteRequest
@@ -111,13 +113,14 @@ class ViewActivity : AppCompatActivity(R.layout.activity_view) {
     }
 
     private var lastProcessedMedia: Media? = null
+    private var chooseEditor = false
 
     // Contracts
     private val editUriContract =
         registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {
             if (it.resultCode == RESULT_OK) {
                 lastProcessedMedia?.let { media ->
-                    startActivity(Intent.createChooser(buildEditIntent(media), null))
+                    editMedia(media, chooseEditor)
                 }
             }
 
@@ -279,11 +282,16 @@ class ViewActivity : AppCompatActivity(R.layout.activity_view) {
 
         adjustButton.setOnClickListener {
             viewModel.displayedMedia.value?.let {
-                dismissKeyguardAndRun {
-                    lastProcessedMedia = it
-                    editUriContract.launch(contentResolver.createWriteRequest(it.uri))
-                }
+                requestEdit(it, false)
             }
+        }
+
+        // Long press to pick another editor
+        adjustButton.setOnLongClickListener {
+            viewModel.displayedMedia.value?.let {
+                requestEdit(it, true)
+                true
+            } ?: false
         }
 
         deleteButton.setOnClickListener {
@@ -556,6 +564,28 @@ class ViewActivity : AppCompatActivity(R.layout.activity_view) {
 
     private fun saveCurrentVideoPosition() {
         viewModel.saveCurrentVideoPosition(lastVideoUriPlayed)
+    }
+
+    private fun requestEdit(media: Media, chooseEditor: Boolean) = dismissKeyguardAndRun {
+        lastProcessedMedia = media
+        this.chooseEditor = chooseEditor
+        editUriContract.launch(contentResolver.createWriteRequest(media.uri))
+    }
+
+    /**
+     * Open images in the Leica editor when it is installed, otherwise let the user pick one.
+     */
+    private fun editMedia(media: Media, chooseEditor: Boolean) {
+        if (!chooseEditor && media.mediaType == MediaType.IMAGE) {
+            try {
+                startActivity(buildLeicaEditIntent(media))
+                return
+            } catch (_: ActivityNotFoundException) {
+                // Not installed or disabled
+            }
+        }
+
+        startActivity(Intent.createChooser(buildEditIntent(media), null))
     }
 
     private fun trashMedia(media: Media, trash: Boolean = !media.isTrashed) {
