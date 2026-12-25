@@ -8,7 +8,8 @@ package {
 }
 
 android_app {
-    name: "Glimpse",
+    // Not "Glimpse": the Google Photos prebuilt overrides that name, and we ship both.
+    name: "GlimpseSkyline",
 
     srcs: ["src/main/java/**/*.kt"],
     resource_dirs: ["src/main/res"],
@@ -36,6 +37,7 @@ android_app {
     required: [
         "GlimpseFrameworksBaseOverlay",
         "initial-package-stopped-states-org.lineageos.glimpse",
+        "preferred-apps-org.lineageos.glimpse",
         "preinstalled-packages-org.lineageos.glimpse",
     ],
 
@@ -92,6 +94,14 @@ prebuilt_etc {
     product_specific: true,
     sub_dir: "sysconfig",
     src: "initial-package-stopped-states-org.lineageos.glimpse.xml",
+    filename_from_src: true,
+}
+
+prebuilt_etc {
+    name: "preferred-apps-org.lineageos.glimpse",
+    product_specific: true,
+    sub_dir: "preferred-apps",
+    src: "preferred-apps-org.lineageos.glimpse.xml",
     filename_from_src: true,
 }
 

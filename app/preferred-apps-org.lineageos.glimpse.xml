@@ -1,0 +1,43 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes'?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+
+<!-- Only applied on the first boot and for new users. -->
+<preferred-activities>
+    <item name="org.lineageos.glimpse/.MainActivity">
+        <filter>
+            <action name="android.intent.action.MAIN" />
+            <cat name="android.intent.category.DEFAULT" />
+            <cat name="android.intent.category.APP_GALLERY" />
+        </filter>
+    </item>
+    <item name="org.lineageos.glimpse/.ViewActivity">
+        <filter>
+            <action name="android.intent.action.VIEW" />
+            <cat name="android.intent.category.DEFAULT" />
+            <scheme name="content" />
+            <type name="image/*" />
+            <type name="video/*" />
+        </filter>
+    </item>
+    <item name="org.lineageos.glimpse/.ViewActivity">
+        <filter>
+            <action name="android.provider.action.REVIEW" />
+            <cat name="android.intent.category.DEFAULT" />
+            <scheme name="content" />
+            <type name="image/*" />
+            <type name="video/*" />
+        </filter>
+    </item>
+    <item name="org.lineageos.glimpse/.ViewActivity">
+        <filter>
+            <action name="android.provider.action.REVIEW_SECURE" />
+            <cat name="android.intent.category.DEFAULT" />
+            <scheme name="content" />
+            <type name="image/*" />
+            <type name="video/*" />
+        </filter>
+    </item>
+</preferred-activities>

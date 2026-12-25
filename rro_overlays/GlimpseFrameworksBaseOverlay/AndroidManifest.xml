@@ -11,6 +11,6 @@
     <application android:hasCode="false" />
 
     <overlay android:targetPackage="android"
-        android:priority="0"
+        android:priority="10"
         android:isStatic="true" />
 </manifest>
